@@ -17,3 +17,9 @@ Web 解謎遊戲：搜證、搵線索、避開假線索、拼密碼、推理邊�
 ## 玩法
 
 開 `index.html` 就玩得。部署到 GitHub Pages：Settings → Pages → Branch 揀 `main`，資料夾揀 `/ (root)`。
+
+## 結構
+
+- `index.html` — 首頁，列出所有案件
+- `huaguoshan.html` / `liaozhai.html` / `alice.html` — 每關一頁
+- `game.js` / `style.css` — 共用引擎同樣式
