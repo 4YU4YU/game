@@ -3,7 +3,7 @@ elevator:{'電梯門':[50,50],'樓層顯示':[50,18],'閉路電視':[82,16],'濕
 bus:{'司機位':[24,55],'車票機':[36,48],'乘客':[68,62],'保溫壺':[30,72],'閉路電視':[55,18],'電話':[24,82],'濕腳印':[45,88],'路線牌':[50,12],'車外':[85,40]},
 soup:{'湯碗':[42,68],'匙羹':[52,72],'餐牌':[66,55],'水杯':[58,62],'收據':[48,82],'窗':[78,32],'外套':[18,58],'燈塔':[88,22],'枱面':[42,84]}
 };
-const cur=window.CASE;let found=new Set(),opened=false,qaLog=[];
+const cur=window.CASE;let found=new Set(),opened=false,qaLog=[],storyLog=[];
 function render(){
  const g=document.getElementById('game');
  if(cur.soup){g.innerHTML='<div class="card"><span class="badge">'+cur.level+'</span><h2>'+cur.title+'</h2><p>'+cur.intro+'</p></div>'
@@ -11,11 +11,11 @@ function render(){
  +'<div class="card"><b>提交答案</b><p>寫低你估嘅真相，AI 會分析大致啱唔啱。</p><textarea id="guess" rows="4" placeholder="我估真相係……" style="width:100%;padding:10px;border-radius:10px;border:1px solid #555;background:#1d1712;color:#f3e9dc"></textarea><div><button class="act" onclick="submitGuess()">提交答案</button><button class="act" onclick="reveal()">開估</button></div><div class="msg" id="judge"></div><div id="truth" style="display:none"><p><b>湯底：</b>'+cur.truth+'</p></div></div>';
  return;}
 
- g.innerHTML='<div class="card"><span class="badge">'+cur.level+'</span><h2>'+cur.title+'</h2><p>'+cur.intro+'</p><p><b>第一步：</b>撳場景入面發光嘅位置搜證，搵線索開鎖。</p><div class="scene"><img src="images/'+cur.id+'.jpg" alt="場景">'+Object.entries(HOTSPOTS[cur.id]||{}).map(([k,p])=>'<button class="hotspot'+(found.has(k)?' found':'')+'" title="'+k+'" style="left:'+p[0]+'%;top:'+p[1]+'%" onclick="pick(\''+k+'\')"></button>').join('')+'</div><p>證據：'+found.size+'</p>'+'</div>'
- +(cur.qa?'<div class="card"><b>問問題</b><p>打你嘅問題，答案只會係是、不是、無關。</p><input id="q" placeholder="例如：湯有毒嗎？" style="width:100%;padding:10px;border-radius:10px;border:1px solid #555;background:#1d1712;color:#f3e9dc"><div><button class="act" onclick="ask()">問</button></div><div id="qa">'+qaLog.map(x=>'<p>問：'+x[0]+'<br><b>答：'+x[1]+'</b>'+(x[2]?'（'+x[2]+'）':'')+'</p>').join('')+'</div></div>':'') +'<div class="card"><b>'+cur.lockLabel+'</b><p>'+cur.lockNote+'</p><input id="code" maxlength="4" inputmode="numeric" placeholder="____"><div><button class="act" onclick="tryCode()">開鎖</button><button class="act" onclick="document.getElementById(\'hint\').style.display=\'block\'">提示</button></div><div class="msg" id="msg"></div><div class="hint" id="hint">'+cur.hint+'</div></div>'
+ g.innerHTML='<div class="card"><span class="badge">'+cur.level+'</span><h2>'+cur.title+'</h2><p>'+cur.intro+'</p><p><b>第一步：</b>撳場景入面嘅位置，觸發劇情。</p><div class="scene"><img src="images/'+cur.id+'.jpg" alt="場景">'+Object.entries(HOTSPOTS[cur.id]||{}).map(([k,p])=>'<button class="hotspot'+(found.has(k)?' found':'')+'" title="'+k+'" style="left:'+p[0]+'%;top:'+p[1]+'%" onclick="pick(\''+k+'\')"></button>').join('')+'</div><p>證據：'+found.size+'</p>'+'</div>'
+ +(cur.qa?'<div class="card"><b>問問題</b><p>打你嘅問題，答案只會係是、不是、無關。</p><input id="q" placeholder="例如：湯有毒嗎？" style="width:100%;padding:10px;border-radius:10px;border:1px solid #555;background:#1d1712;color:#f3e9dc"><div><button class="act" onclick="ask()">問</button></div><div id="qa">'+qaLog.map(x=>'<p>問：'+x[0]+'<br><b>答：'+x[1]+'</b>'+(x[2]?'（'+x[2]+'）':'')+'</p>').join('')+'</div></div>':'') +(storyLog.length?'<div class="card"><b>劇情</b>'+storyLog.map(x=>'<p class="story">'+x+'</p>').join('')+'</div>':'') +(found.size>=6&&!opened?'<div class="card"><b>'+cur.question+'</b>'+cur.options.map(o=>'<button class="act" onclick="accuse(\''+o+'\')">'+o+'</button>').join('')+'<div class="msg" id="end"></div></div>':'')
  +(opened?'<div class="card"><b>鎖入面</b><p>'+cur.inside+'</p><p><b>'+cur.question+'</b></p>'+cur.options.map(o=>'<button class="act" onclick="accuse(\''+o+'\')">'+o+'</button>').join('')+'<div class="msg" id="end"></div></div>':'');
 }
-function pick(k){found.add(k);render();showPopup(k);}
+function pick(k){const first=!found.has(k);found.add(k);if(first&&cur.story&&cur.story[k])storyLog.push(cur.story[k]);render();const sc=document.querySelector('.scene');if(sc){sc.classList.add(Math.random()<.5?'shake':'flicker');}showPopup(k);}
 function showPopup(k){
  const old=document.getElementById('popup');if(old)old.remove();
  const d=document.createElement('div');d.className='modal';d.id='popup';

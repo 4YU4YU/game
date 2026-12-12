@@ -19,3 +19,10 @@ input{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1p
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal-box{background:#2b2119;color:#f3e9dc;border:1px solid #e0a458;border-radius:18px;padding:22px;max-width:460px;width:100%;line-height:1.7;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:pop .18s ease-out}
 @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.scene{overflow:hidden}
+.scene img{transition:transform .6s ease,filter .6s ease}
+.scene.shake img{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.scene.flicker img{animation:flick .8s steps(2) 3}
+@keyframes flick{50%{filter:brightness(.35)}}
+.story{background:#17120e;border-left:4px solid #e0a458;padding:12px 14px;border-radius:10px;line-height:1.8;animation:pop .3s ease-out}
