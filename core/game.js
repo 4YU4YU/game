@@ -37,7 +37,7 @@ async function ask(){
  const inp=document.getElementById('q');const q=inp.value.trim();if(!q)return;
  let ans='無關',note='';
  if(window.SOUP_API){
-   try{const r=await fetch(window.SOUP_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,case:cur.id,truth:cur.truth})});ans=(await r.json()).answer||'無關';}
+   try{const r=await fetch(window.SOUP_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,case:cur.id,truth:cur.truth})});const d=await r.json();ans=d.answer||'無關';if(d.close)note='你估到差唔多啦，可以喺下面提交答案。';}
    catch(e){for(const r of cur.qa){if(r.keys.some(k=>q.includes(k))){ans=r.ans;note=r.note||'';break;}}}
  }else{
    for(const r of cur.qa){if(r.keys.some(k=>q.includes(k))){ans=r.ans;note=r.note||'';break;}}
