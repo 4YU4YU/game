@@ -16,3 +16,6 @@ input{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1p
 .hotspot{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid #fff;background:rgba(224,164,88,.55);cursor:pointer;animation:pulse 1.6s infinite}
 .hotspot.found{background:rgba(90,200,120,.75);animation:none}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(224,164,88,.7)}70%{box-shadow:0 0 0 14px rgba(224,164,88,0)}100%{box-shadow:0 0 0 0 rgba(224,164,88,0)}}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal-box{background:#2b2119;color:#f3e9dc;border:1px solid #e0a458;border-radius:18px;padding:22px;max-width:460px;width:100%;line-height:1.7;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:pop .18s ease-out}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}

@@ -10,7 +10,15 @@ function render(){
  +'<div class="card"><b>'+cur.lockLabel+'</b><p>'+cur.lockNote+'</p><input id="code" maxlength="4" inputmode="numeric" placeholder="____"><div><button class="act" onclick="tryCode()">開鎖</button><button class="act" onclick="document.getElementById(\'hint\').style.display=\'block\'">提示</button></div><div class="msg" id="msg"></div><div class="hint" id="hint">'+cur.hint+'</div></div>'
  +(opened?'<div class="card"><b>鎖入面</b><p>'+cur.inside+'</p><p><b>'+cur.question+'</b></p>'+cur.options.map(o=>'<button class="act" onclick="accuse(\''+o+'\')">'+o+'</button>').join('')+'<div class="msg" id="end"></div></div>':'');
 }
-function pick(k){found.add(k);render();}
+function pick(k){found.add(k);render();showPopup(k);}
+function showPopup(k){
+ const old=document.getElementById('popup');if(old)old.remove();
+ const d=document.createElement('div');d.className='modal';d.id='popup';
+ d.innerHTML='<div class="modal-box"><span class="badge">線索</span><h3 style="margin:10px 0">'+k+'</h3><p>'+cur.objects[k]+'</p><p style="color:#c9b8a3">已搜證 '+found.size+' / '+Object.keys(cur.objects).length+(found.size>=6?'，夠證據可以試下開鎖。':'，搜多啲先開鎖。')+'</p><button class="act" onclick="closePopup()">繼續搜證</button></div>';
+ d.onclick=e=>{if(e.target===d)closePopup();};
+ document.body.appendChild(d);
+}
+function closePopup(){const p=document.getElementById('popup');if(p)p.remove();}
 function tryCode(){const v=document.getElementById('code').value.trim(),m=document.getElementById('msg');
  if(found.size<6){m.textContent='證據未夠，搜多啲先。';return;}
  if(v===cur.code){opened=true;render();document.getElementById('msg').textContent='開到！';}
