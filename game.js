@@ -66,7 +66,7 @@ render=function(){
  if(!cur.novel){_render();return}
  let n=cur.novel[nodeId];
  document.getElementById('game').innerHTML='<div class="card"><span class="badge">'+cur.level+'</span><h2>'+cur.title+'</h2><p>'+cur.intro+'</p></div>'
- +'<div class="scene"><img src="images/'+cur.id+'.jpg" alt=""></div>'
+ + '<div class="scene"><img src="images/'+(n.scene||cur.id)+'.jpg" alt=""></div>'
  +novelLog.map(x=>'<div class="card"><p class="story">'+x+'</p></div>').join('')
  +'<div class="card"><p class="story">'+n.text+'</p><div>'+n.choices.map((c,i)=>'<button class="act" onclick="choose('+i+')">'+c[0]+'</button>').join('')+'</div></div>';
 };
