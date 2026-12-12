@@ -37,7 +37,7 @@ async function ask(){
  const inp=document.getElementById('q');const q=inp.value.trim();if(!q)return;
  let ans='無關',note='';
  if(window.SOUP_API){
-   try{const r=await fetch(window.SOUP_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,case:cur.id})});ans=(await r.json()).answer||'無關';}
+   try{const r=await fetch(window.SOUP_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,case:cur.id,truth:cur.truth})});ans=(await r.json()).answer||'無關';}
    catch(e){for(const r of cur.qa){if(r.keys.some(k=>q.includes(k))){ans=r.ans;note=r.note||'';break;}}}
  }else{
    for(const r of cur.qa){if(r.keys.some(k=>q.includes(k))){ans=r.ans;note=r.note||'';break;}}
@@ -52,7 +52,7 @@ async function submitGuess(){
  if(!t){m.textContent='寫低你嘅答案先。';return;}
  if(window.SOUP_API){
    m.textContent='AI 分析緊……';
-   try{const r=await fetch(window.SOUP_API+'/judge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guess:t,case:cur.id})});const d=await r.json();m.textContent=d.verdict||'分析唔到，再試下。';return;}
+   try{const r=await fetch(window.SOUP_API+'/judge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guess:t,case:cur.id,truth:cur.truth})});const d=await r.json();m.textContent=d.verdict||'分析唔到，再試下。';return;}
    catch(e){}
  }
  const hit=cur.judgeKeys.filter(k=>t.includes(k)).length;
