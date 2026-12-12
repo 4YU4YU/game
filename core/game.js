@@ -11,7 +11,7 @@ function render(){
  +'<div class="card"><b>提交答案</b><p>寫低你估嘅真相，AI 會分析大致啱唔啱。</p><textarea id="guess" rows="4" placeholder="我估真相係……" style="width:100%;padding:10px;border-radius:10px;border:1px solid #555;background:#1d1712;color:#f3e9dc"></textarea><div><button class="act" onclick="submitGuess()">提交答案</button><button class="act" onclick="reveal()">開估</button></div><div class="msg" id="judge"></div><div id="truth" style="display:none"><p><b>湯底：</b>'+cur.truth+'</p></div></div>';
  return;}
 
- g.innerHTML='<div class="card"><span class="badge">'+cur.level+'</span><h2>'+cur.title+'</h2><p>'+cur.intro+'</p><p><b>第一步：</b>撳場景入面嘅位置，觸發劇情。</p><div class="scene"><img src="images/'+cur.id+'.jpg" alt="場景">'+Object.entries(HOTSPOTS[cur.id]||{}).map(([k,p])=>'<button class="hotspot'+(found.has(k)?' found':'')+'" title="'+k+'" style="left:'+p[0]+'%;top:'+p[1]+'%" onclick="pick(\''+k+'\')"></button>').join('')+'</div><p>證據：'+found.size+'</p>'+'</div>'
+ g.innerHTML='<div class="card"><span class="badge">'+cur.level+'</span><h2>'+cur.title+'</h2><p>'+cur.intro+'</p><p><b>第一步：</b>撳場景入面嘅位置，觸發劇情。</p><div class="scene"><img src="../images/'+cur.id+'.jpg" alt="場景">'+Object.entries(HOTSPOTS[cur.id]||{}).map(([k,p])=>'<button class="hotspot'+(found.has(k)?' found':'')+'" title="'+k+'" style="left:'+p[0]+'%;top:'+p[1]+'%" onclick="pick(\''+k+'\')"></button>').join('')+'</div><p>證據：'+found.size+'</p>'+'</div>'
  +(cur.qa?'<div class="card"><b>問問題</b><p>打你嘅問題，答案只會係是、不是、無關。</p><input id="q" placeholder="例如：湯有毒嗎？" style="width:100%;padding:10px;border-radius:10px;border:1px solid #555;background:#1d1712;color:#f3e9dc"><div><button class="act" onclick="ask()">問</button></div><div id="qa">'+qaLog.map(x=>'<p>問：'+x[0]+'<br><b>答：'+x[1]+'</b>'+(x[2]?'（'+x[2]+'）':'')+'</p>').join('')+'</div></div>':'') +(storyLog.length?'<div class="card"><b>劇情</b>'+storyLog.map(x=>'<p class="story">'+x+'</p>').join('')+'</div>':'') + (found.size>=8?'<div class="card"><b>推理問答</b><p>答齊四條，全部啱先過關。唔好撞，撞中機會好低。</p>'+cur.quiz.map((x,i)=>'<p><b>'+(i+1)+'. '+x.q+'</b></p>'+x.options.map((o,j)=>'<button class="act" onclick="ans('+i+','+j+')" id="q'+i+'_'+j+'">'+o+'</button>').join('')).join('')+'<div><button class="act" onclick="checkQuiz()">提交</button><button class="act" onclick="reveal()">開估</button></div><div class="msg" id="judge"></div><div id="truth" style="display:none"><p><b>真相：</b>'+cur.ending+'</p></div></div>':'<div class="card"><b>推理問答</b><p>證據未夠，繼續撳場景探索，搵齊關鍵線索先可以答。</p></div>')
 }
 let picks={};
@@ -66,7 +66,7 @@ render=function(){
  if(!cur.novel){_render();return}
  let n=cur.novel[nodeId];
  document.getElementById('game').innerHTML='<div class="card"><span class="badge">'+cur.level+'</span><h2>'+cur.title+'</h2><p>'+cur.intro+'</p></div>'
- + '<div class="scene"><img src="images/'+(n.scene||cur.id)+'.jpg" alt=""></div>'
+ + '<div class="scene"><img src="../images/'+(n.scene||cur.id)+'.jpg" alt=""></div>'
  +novelLog.map(x=>'<div class="card"><p class="story">'+x+'</p></div>').join('')
  +'<div class="card"><p class="story">'+n.text+'</p><div>'+n.choices.map((c,i)=>'<button class="act" onclick="choose('+i+')">'+c[0]+'</button>').join('')+'</div></div>';
 };
