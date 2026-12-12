@@ -6,6 +6,11 @@ soup:{'湯碗':[42,68],'匙羹':[52,72],'餐牌':[66,55],'水杯':[58,62],'收�
 const cur=window.CASE;let found=new Set(),opened=false,qaLog=[];
 function render(){
  const g=document.getElementById('game');
+ if(cur.soup){g.innerHTML='<div class="card"><span class="badge">'+cur.level+'</span><h2>'+cur.title+'</h2><p>'+cur.intro+'</p></div>'
+ +'<div class="card"><b>問問題</b><p>打你嘅問題，答案只會係是、不是、無關。</p><input id="q" placeholder="例如：湯有毒嗎？" style="width:100%;padding:10px;border-radius:10px;border:1px solid #555;background:#1d1712;color:#f3e9dc"><div><button class="act" onclick="ask()">問</button></div><div id="qa">'+qaLog.map(x=>'<p>問：'+x[0]+'<br><b>答：'+x[1]+'</b>'+(x[2]?'（'+x[2]+'）':'')+'</p>').join('')+'</div></div>'
+ +'<div class="card"><b>提交答案</b><p>寫低你估嘅真相，AI 會分析大致啱唔啱。</p><textarea id="guess" rows="4" placeholder="我估真相係……" style="width:100%;padding:10px;border-radius:10px;border:1px solid #555;background:#1d1712;color:#f3e9dc"></textarea><div><button class="act" onclick="submitGuess()">提交答案</button><button class="act" onclick="reveal()">開估</button></div><div class="msg" id="judge"></div><div id="truth" style="display:none"><p><b>湯底：</b>'+cur.truth+'</p></div></div>';
+ return;}
+
  g.innerHTML='<div class="card"><span class="badge">'+cur.level+'</span><h2>'+cur.title+'</h2><p>'+cur.intro+'</p><p><b>第一步：</b>撳場景入面發光嘅位置搜證，搵線索開鎖。</p><div class="scene"><img src="images/'+cur.id+'.jpg" alt="場景">'+Object.entries(HOTSPOTS[cur.id]||{}).map(([k,p])=>'<button class="hotspot'+(found.has(k)?' found':'')+'" title="'+k+'" style="left:'+p[0]+'%;top:'+p[1]+'%" onclick="pick(\''+k+'\')"></button>').join('')+'</div><p>證據：'+found.size+'</p>'+'</div>'
  +(cur.qa?'<div class="card"><b>問問題</b><p>打你嘅問題，答案只會係是、不是、無關。</p><input id="q" placeholder="例如：湯有毒嗎？" style="width:100%;padding:10px;border-radius:10px;border:1px solid #555;background:#1d1712;color:#f3e9dc"><div><button class="act" onclick="ask()">問</button></div><div id="qa">'+qaLog.map(x=>'<p>問：'+x[0]+'<br><b>答：'+x[1]+'</b>'+(x[2]?'（'+x[2]+'）':'')+'</p>').join('')+'</div></div>':'') +'<div class="card"><b>'+cur.lockLabel+'</b><p>'+cur.lockNote+'</p><input id="code" maxlength="4" inputmode="numeric" placeholder="____"><div><button class="act" onclick="tryCode()">開鎖</button><button class="act" onclick="document.getElementById(\'hint\').style.display=\'block\'">提示</button></div><div class="msg" id="msg"></div><div class="hint" id="hint">'+cur.hint+'</div></div>'
  +(opened?'<div class="card"><b>鎖入面</b><p>'+cur.inside+'</p><p><b>'+cur.question+'</b></p>'+cur.options.map(o=>'<button class="act" onclick="accuse(\''+o+'\')">'+o+'</button>').join('')+'<div class="msg" id="end"></div></div>':'');
@@ -26,11 +31,29 @@ function tryCode(){const v=document.getElementById('code').value.trim(),m=docume
 function accuse(p){document.getElementById('end').textContent=p===cur.answer?cur.ending:'唔係'+p+'，再睇下證據。';}
 render();
 
-function ask(){
+async function ask(){
  const inp=document.getElementById('q');const q=inp.value.trim();if(!q)return;
  let ans='無關',note='';
- for(const r of cur.qa){if(r.keys.some(k=>q.includes(k))){ans=r.ans;note=r.note||'';break;}}
+ if(window.SOUP_API){
+   try{const r=await fetch(window.SOUP_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});ans=(await r.json()).answer||'無關';}
+   catch(e){for(const r of cur.qa){if(r.keys.some(k=>q.includes(k))){ans=r.ans;note=r.note||'';break;}}}
+ }else{
+   for(const r of cur.qa){if(r.keys.some(k=>q.includes(k))){ans=r.ans;note=r.note||'';break;}}
+ }
  qaLog.unshift([q,ans,note]);render();
  const n=document.getElementById('q');if(n)n.focus();
 }
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement&&document.activeElement.id==='q')ask();});
+
+async function submitGuess(){
+ const t=document.getElementById('guess').value.trim();const m=document.getElementById('judge');
+ if(!t){m.textContent='寫低你嘅答案先。';return;}
+ if(window.SOUP_API){
+   m.textContent='AI 分析緊……';
+   try{const r=await fetch(window.SOUP_API+'/judge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guess:t})});const d=await r.json();m.textContent=d.verdict||'分析唔到，再試下。';return;}
+   catch(e){}
+ }
+ const hit=cur.judgeKeys.filter(k=>t.includes(k)).length;
+ m.textContent=hit>=3?'大致啱晒！你估中核心真相。':hit>=1?'有啲接近，但未完整，再問多啲問題。':'唔啱，再問多啲問題諗下。';
+}
+function reveal(){document.getElementById('truth').style.display='block';}
