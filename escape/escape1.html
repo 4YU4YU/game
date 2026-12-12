@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-Hant-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>密室逃脫：被鎖的書房</title><link rel="stylesheet" href="../core/style.css"></head>
+<body><main>
+<p><a href="../escape.html">← 返密室逃脫</a></p>
+<div class="card"><span class="badge">密室逃脫</span><h2>被鎖的書房</h2><p>你醒嚟發現自己鎖喺書房，門有密碼鎖。撳場景物件搜查，拎道具，用道具開其他物件，搵密碼開門。</p><p id="inv">道具：冇</p></div>
+<div class="scene"><img src="../images/liaozhai.jpg" alt="">
+<button class="hotspot" style="left:42%;top:16%" onclick="obj('lamp')" title="燈籠"></button>
+<button class="hotspot" style="left:45%;top:66%" onclick="obj('desk')" title="書枱"></button>
+<button class="hotspot" style="left:62%;top:37%" onclick="obj('calendar')" title="月曆"></button>
+<button class="hotspot" style="left:79%;top:48%" onclick="obj('door')" title="門"></button>
+<button class="hotspot" style="left:38%;top:63%" onclick="obj('ink')" title="墨硯"></button>
+<button class="hotspot" style="left:18%;top:87%" onclick="obj('box')" title="木箱"></button>
+</div>
+<div class="card" id="msg">撳場景入面發光嘅位置。</div>
+<div class="card"><b>門密碼鎖</b><p>四位數字</p><input id="code" placeholder="輸入密碼" style="width:100%;padding:10px;border-radius:10px;border:1px solid #555;background:#1d1712;color:#f3e9dc"><div><button class="act" onclick="unlock()">開鎖</button></div><div class="msg" id="lockmsg"></div></div>
+<script>
+let inv=new Set(), opened=new Set();
+function say(t){document.getElementById('msg').innerHTML=t;document.getElementById('inv').textContent='道具：'+([...inv].join('、')||'冇')}
+function obj(k){
+ if(k==='lamp')say('燈籠入面有張紙條：「密碼係書房主人出生年份，月曆有提示。」');
+ if(k==='desk'){if(opened.has('desk'))say('書枱抽屜開咗，入面冇嘢。');else if(inv.has('細鎖匙')){opened.add('desk');inv.add('紙條');say('用細鎖匙開抽屜，拎到紙條：「三盞燈，十二個月。」')}else say('書枱抽屜鎖住，要細鎖匙。')}
+ if(k==='calendar')say('月曆圈住三月，旁邊寫：「主人三月生日，嗰年係 1987。」但密碼唔係年份咁簡單。');
+ if(k==='door')say('門有四位密碼鎖。開到就逃出。');
+ if(k==='ink'){if(inv.has('細鎖匙'))say('墨硯下冇嘢。');else{inv.add('細鎖匙');say('墨硯底壓住一條細鎖匙，拎咗。')}}
+ if(k==='box'){if(opened.has('box'))say('木箱開咗。');else if(inv.has('紙條')){opened.add('box');say('木箱密碼係燈數乘月份：3 × 12 = 36，後面加生日月份 03。門密碼係 3603。')}else say('木箱鎖住，要先搵提示。')}
+}
+function unlock(){let c=document.getElementById('code').value.trim();document.getElementById('lockmsg').textContent=c==='3603'?'鎖開咗，你逃出書房，過關！':'密碼唔啱，再搜查物件。'}
+</script>
+</main></body></html>
